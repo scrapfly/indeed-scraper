@@ -9,7 +9,7 @@
 
 Start with an Indeed search URL. Use the job keys from your results with `scrape_jobs` to retrieve individual postings.
 
-[Guide](https://scrapfly.io/blog/posts/how-to-scrape-indeedcom) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/indeed-scraper.md)
+[Extracted fields](#extracted-fields) · [Guide](https://scrapfly.io/blog/posts/how-to-scrape-indeedcom) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/indeed-scraper.md)
 
 ## Choose a function
 
@@ -32,6 +32,66 @@ poetry run python run.py scrape_jobs '{"job_keys": ["JOB_KEYS"]}'
 The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
 If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
+
+## Extracted fields
+
+Each JSON Schema lists common fields. A page may omit some of them.
+
+### `scrape_jobs`
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "jobTitle": {"type": "string"},
+      "subtitle": {"type": "string"},
+      "jobType": {"type": "string"},
+      "companyName": {"type": "string"},
+      "description": {"type": "string"},
+      "companyImagesModel": {
+        "type": "object",
+        "properties": {"logoUrl": {"type": ["string", "null"]}}
+      },
+      "companyReviewModel": {
+        "type": ["object", "null"],
+        "properties": {
+          "desktopCompanyLink": {"type": "string"},
+          "companyName": {"type": "string"},
+          "ratingsModel": {
+            "type": "object",
+            "properties": {"count": {"type": "integer"}, "rating": {"type": "number"}}
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+<details>
+<summary><code>scrape_search</code> · jobkey, jobLocationCity, jobLocationState, company</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "jobkey": {"type": "string"},
+      "jobLocationCity": {"type": "string"},
+      "jobLocationState": {"type": "string"},
+      "company": {"type": "string"},
+      "companyRating": {"type": "number"},
+      "companyReviewCount": {"type": "integer"},
+      "displayTitle": {"type": "string"}
+    }
+  }
+}
+```
+
+</details>
 
 ## Source
 
